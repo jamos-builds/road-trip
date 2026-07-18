@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colorado Road Trip Checklist</title>
+<style>
+  :root {
+    --paper:#F5F3EC; --surface:#FCFBF6; --ink:#212925; --ink-soft:#55605A;
+    --ink-faint:#8B948D; --line:#E4E0D5; --line-soft:#EEEBE2;
+    --go:#2E5D4F; --go-check:#FBFAF6; --amber:#BC7F26; --amber-tint:#F3E7CC;
+    --shadow:0 1px 2px rgba(33,41,37,.05), 0 8px 24px rgba(33,41,37,.06);
+    --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+    --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,sans-serif;
+    --mono:ui-monospace,'SF Mono','Menlo','Roboto Mono',monospace;
+    --radius:15px; --maxw:640px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#141C18; --surface:#1C2621; --ink:#EAE8DE; --ink-soft:#A6AFA8;
+      --ink-faint:#757F78; --line:#2B3630; --line-soft:#232E29;
+      --go:#4E9079; --go-check:#0F1512; --amber:#E0AC54; --amber-tint:#35301F;
+      --shadow:0 1px 2px rgba(0,0,0,.25), 0 10px 28px rgba(0,0,0,.28);
+    }
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased; line-height:1.45; }
+  .wrap { max-width:var(--maxw); margin:0 auto; padding:0 20px 64px; }
+  .hidden { display:none !important; }
+
+  /* Sign-in gate */
+  .auth { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .auth-card { width:100%; max-width:400px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:28px 24px; }
+  .auth-eyebrow { font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--amber); font-weight:600; }
+  .auth-card h1 { font-family:var(--serif); font-size:26px; line-height:1.1; margin:8px 0 6px; }
+  .auth-card p { color:var(--ink-soft); font-size:14px; margin:0 0 18px; }
+  .auth-card label { font-size:12.5px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:6px; }
+  .auth-card input { width:100%; font-family:var(--sans); font-size:16px; color:var(--ink);
+    background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .auth-card input:focus { outline:2px solid var(--amber); outline-offset:1px; border-color:var(--amber); }
+  .auth-btn { width:100%; margin-top:14px; font-family:var(--sans); font-size:15px; font-weight:600;
+    color:#fff; background:var(--go); border:0; border-radius:10px; padding:13px; cursor:pointer;
+    transition:filter .15s; }
+  .auth-btn:hover { filter:brightness(1.06); }
+  .auth-btn:disabled { opacity:.55; cursor:default; }
+  .auth-msg { margin-top:14px; font-size:13.5px; line-height:1.5; }
+  .auth-msg.ok { color:var(--go); }
+  .auth-msg.err { color:#C0512F; }
+  :root[style] .auth-msg.err, .auth-msg.err { }
+
+  /* Masthead */
+  .masthead { padding:20px 0 8px; }
+  .route { display:flex; align-items:center; gap:10px; font-family:var(--mono);
+    font-size:11px; letter-spacing:.06em; color:var(--ink-soft); text-transform:uppercase; }
+  .route .node { white-space:nowrap; font-weight:600; }
+  .route .dist { white-space:nowrap; color:var(--amber); font-weight:600; }
+  .route .seg { flex:1 1 12px; min-width:10px; border-top:1.5px dashed var(--line); height:0; }
+  .ridge { display:block; width:100%; height:46px; margin:18px 0 2px; color:var(--go); opacity:.5; }
+  @media (prefers-color-scheme:dark){ .ridge{opacity:.6;} }
+  h1.title { font-family:var(--serif); font-weight:700; font-size:clamp(30px,8.5vw,44px);
+    line-height:1.04; letter-spacing:-.01em; margin:6px 0 8px; }
+  .sub { margin:0 0 4px; color:var(--ink-soft); font-size:15.5px; }
+  .sub b { color:var(--ink); font-weight:600; }
+
+  /* Session bar */
+  .sessionbar { display:flex; align-items:center; justify-content:space-between; gap:10px;
+    font-size:12px; color:var(--ink-faint); padding:14px 0 0; }
+  .sessionbar .who { font-family:var(--mono); letter-spacing:.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sessionbar .who b { color:var(--ink-soft); font-weight:600; }
+  .sync-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--go);
+    margin-right:5px; vertical-align:middle; }
+  .sync-dot.off { background:var(--ink-faint); }
+  .linkbtn { font-family:var(--sans); font-size:12px; font-weight:600; color:var(--ink-soft);
+    background:none; border:0; cursor:pointer; padding:4px; text-decoration:underline; }
+
+  /* Departure card */
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; margin-top:22px; }
+  .eyebrow { font-family:var(--mono); font-size:10.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--ink-faint); font-weight:600; }
+  .dep-toggle { display:inline-flex; gap:6px; margin:12px 0 16px; background:var(--line-soft);
+    padding:4px; border-radius:11px; }
+  .dep-opt { font-family:var(--mono); font-size:13px; font-weight:600; letter-spacing:.02em;
+    border:0; background:transparent; color:var(--ink-soft); padding:8px 14px; border-radius:8px;
+    cursor:pointer; transition:background .18s,color .18s,box-shadow .18s; }
+  .dep-opt[aria-checked="true"] { background:var(--surface); color:var(--ink);
+    box-shadow:0 1px 2px rgba(33,41,37,.12); }
+  .dep-result { font-family:var(--mono); font-weight:700; font-size:clamp(24px,7.5vw,32px);
+    letter-spacing:-.01em; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .dep-result .to { color:var(--amber); }
+  .dep-result .arrow { color:var(--ink-faint); font-weight:400; }
+  .dep-note { margin:12px 0 0; color:var(--ink-soft); font-size:13.5px; line-height:1.5; }
+
+  /* Sticky progress */
+  .progress { position:sticky; top:0; z-index:20; margin:26px -20px 8px; padding:12px 20px;
+    background:color-mix(in srgb, var(--paper) 86%, transparent);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .progress-top { display:flex; align-items:center; gap:12px; margin-bottom:9px; }
+  .progress-label { font-size:14px; font-weight:600; letter-spacing:-.01em; flex:1; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .progress-count { font-family:var(--mono); font-size:13px; font-weight:600; color:var(--ink-soft);
+    font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .progress-count b { color:var(--go); }
+  .edit-toggle { display:inline-flex; align-items:center; gap:6px; font-family:var(--sans);
+    font-size:12.5px; font-weight:600; color:var(--ink-soft); background:var(--surface);
+    border:1px solid var(--line); border-radius:9px; padding:6px 10px; cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s; }
+  .edit-toggle svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.9;
+    stroke-linecap:round; stroke-linejoin:round; }
+  .edit-toggle[aria-pressed="true"] { background:var(--amber-tint); border-color:var(--amber); color:var(--ink); }
+  .track { height:7px; border-radius:99px; background:var(--line); overflow:hidden; }
+  .fill { height:100%; width:0%; border-radius:99px; background:var(--go);
+    transition:width .4s cubic-bezier(.2,.7,.2,1); }
+  .progress.done .fill { background:linear-gradient(90deg,var(--go),var(--amber)); }
+
+  .edit-hint { font-size:12.5px; color:var(--ink-soft); background:var(--amber-tint);
+    border:1px solid var(--amber); border-radius:10px; padding:9px 12px; margin:10px 0 2px; display:none; }
+  .editing .edit-hint { display:block; }
+
+  /* Phases / timeline */
+  .phase { position:relative; padding:22px 0 4px 26px; }
+  .phase::before { content:""; position:absolute; left:4px; top:30px; bottom:-4px; width:2px; background:var(--line); }
+  .phase:last-of-type::before { display:none; }
+  .editing .phase::before { display:none; }
+  .phase-head { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .dot { position:absolute; left:0; margin-top:1px; width:11px; height:11px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--amber); box-sizing:border-box;
+    transition:background .25s,border-color .25s; }
+  .phase.complete .dot { background:var(--go); border-color:var(--go); }
+  .editing .dot { display:none; }
+  .phase-titles { display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; flex:1; min-width:0; }
+  .editing .phase-titles { flex-direction:column; align-items:stretch; gap:6px; }
+  .phase h2 { font-family:var(--serif); font-weight:700; font-size:20px; margin:0; letter-spacing:-.01em; }
+  .phase-count { margin-left:auto; font-family:var(--mono); font-size:12px; font-weight:600;
+    color:var(--ink-faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .phase.complete .phase-count { color:var(--go); }
+
+  .items { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+  .subs { list-style:none; margin:2px 0 4px; padding:0 0 0 36px; display:flex; flex-direction:column; gap:1px; }
+
+  .item { display:flex; gap:13px; width:100%; text-align:left; background:transparent; border:0;
+    cursor:pointer; padding:11px 10px 11px 6px; margin:0 -10px 0 -6px; border-radius:11px;
+    color:inherit; font:inherit; align-items:flex-start; transition:background .15s;
+    -webkit-tap-highlight-color:transparent; }
+  .item:hover { background:var(--line-soft); }
+  .item:active { background:var(--line); }
+  .item:focus-visible { outline:2px solid var(--amber); outline-offset:2px; }
+  .subs .item { padding:8px 10px 8px 6px; gap:11px; }
+
+  .check { flex:0 0 auto; width:23px; height:23px; margin-top:1px; border-radius:7px;
+    border:2px solid var(--ink-faint); background:var(--surface); display:grid; place-items:center;
+    transition:background .18s,border-color .18s; }
+  .subs .check { width:19px; height:19px; border-radius:6px; }
+  .check svg { width:14px; height:14px; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .subs .check svg { width:12px; height:12px; }
+  .check.all { background:var(--go); border-color:var(--go); }
+  .check.all svg { stroke:var(--go-check); }
+  .check.some { background:var(--amber-tint); border-color:var(--amber); }
+  .check.some svg { stroke:var(--amber); }
+
+  .item-body { display:flex; flex-direction:column; gap:2px; padding-top:1px; min-width:0; }
+  .item-text { font-size:15.5px; letter-spacing:-.005em; transition:color .18s; }
+  .subs .item-text { font-size:14px; color:var(--ink-soft); }
+  .item.checked .item-text { color:var(--ink-faint); text-decoration:line-through; text-decoration-color:var(--ink-faint); }
+
+  /* Edit rows */
+  .editing-row { display:flex; align-items:center; gap:8px; width:100%; padding:6px 0; }
+  .edit-input { flex:1; min-width:0; background:transparent; border:0; border-bottom:1px solid var(--line);
+    padding:5px 2px; font-family:var(--sans); font-size:16px; color:var(--ink); }
+  .subs .edit-input { font-size:14px; }
+  .edit-input.eyebrow-input { font-family:var(--mono); font-size:12px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-soft); }
+  .edit-input.title-input { font-family:var(--serif); font-size:19px; font-weight:700; }
+  .edit-input:focus { outline:none; border-bottom-color:var(--amber); }
+  .row-ctrls { display:flex; gap:3px; flex:0 0 auto; }
+  .icon-btn { width:32px; height:32px; display:grid; place-items:center; border:1px solid var(--line);
+    border-radius:8px; background:var(--surface); color:var(--ink-soft); cursor:pointer; line-height:1;
+    transition:background .15s,border-color .15s,color .15s; }
+  .icon-btn:hover { border-color:var(--ink-faint); color:var(--ink); }
+  .icon-btn.danger:hover { border-color:#B4462F; color:#B4462F; }
+  .icon-btn svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.9;
+    stroke-linecap:round; stroke-linejoin:round; }
+  .add-btn { display:inline-flex; align-items:center; gap:6px; font-family:var(--sans); font-size:13px;
+    font-weight:600; color:var(--ink-faint); background:transparent; border:1px dashed var(--line);
+    border-radius:9px; padding:8px 12px; cursor:pointer; margin-top:6px; transition:border-color .15s,color .15s; }
+  .add-btn:hover { border-color:var(--amber); color:var(--amber); }
+  .add-btn.sub { margin-left:36px; font-size:12px; padding:6px 10px; }
+  .add-section { width:100%; justify-content:center; margin-top:20px; padding:12px; }
+
+  /* Footer */
+  .foot { margin-top:30px; padding-top:22px; border-top:1px solid var(--line); }
+  .foot-note { color:var(--ink-soft); font-size:13px; line-height:1.5; margin:0 0 16px; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { font-family:var(--sans); font-size:13.5px; font-weight:600; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink); padding:10px 16px; border-radius:10px; cursor:pointer;
+    transition:background .15s,border-color .15s; }
+  .btn:hover { border-color:var(--ink-faint); }
+
+  @media (prefers-reduced-motion:reduce){ *{transition:none !important;} }
+  @media print {
+    .progress{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:none;margin:20px 0;}
+    .actions,.ridge,.edit-toggle,.edit-hint,.sessionbar{display:none;}
+    .item,.card{box-shadow:none;} body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SIGN-IN GATE ============ -->
+<div class="auth" id="authView">
+  <div class="auth-card">
+    <div class="auth-eyebrow">Houston &middot; 1,019 mi &middot; Parker, CO</div>
+    <h1>Colorado Road Trip Checklist</h1>
+    <p>Enter your email and we&rsquo;ll send you a one-time sign-in link. Only Jon&rsquo;s and Rachel&rsquo;s
+       addresses can open the shared list.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com">
+    <button class="auth-btn" id="sendBtn">Send me a sign-in link</button>
+    <div class="auth-msg" id="authMsg"></div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="wrap hidden" id="appView">
+  <div class="sessionbar">
+    <span class="who"><span class="sync-dot" id="syncDot"></span>Signed in as <b id="whoEmail"></b></span>
+    <button class="linkbtn" id="signOutBtn">Sign out</button>
+  </div>
+
+  <header class="masthead">
+    <div class="route">
+      <span class="node">Houston, TX</span><span class="seg"></span>
+      <span class="dist">1,019 mi &middot; ~16h12m</span><span class="seg"></span>
+      <span class="node">Parker, CO</span>
+    </div>
+    <svg class="ridge" viewBox="0 0 640 46" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 46 L92 16 L150 30 L226 6 L300 30 L360 14 L432 34 L500 12 L560 28 L640 8 L640 46 Z" fill="currentColor" fill-opacity="0.16"/>
+      <path d="M0 46 L92 16 L150 30 L226 6 L300 30 L360 14 L432 34 L500 12 L560 28 L640 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+    <h1 class="title">Colorado Road Trip Checklist</h1>
+    <p class="sub">Saturday prep &rarr; Sunday drive. <b>Jon</b>, <b>Rach</b>, Arwen (8), Clive (4).</p>
+  </header>
+
+  <section class="card" aria-label="Departure time">
+    <div class="eyebrow">Departure time</div>
+    <div class="dep-toggle" role="radiogroup" aria-label="Choose departure time">
+      <button class="dep-opt" data-time="2" role="radio" aria-checked="true">2:00 AM CT</button>
+      <button class="dep-opt" data-time="3" role="radio" aria-checked="false">3:00 AM CT</button>
+    </div>
+    <div class="dep-result"><span class="from">2:00 AM</span><span class="arrow">&rarr;</span><span class="to">7-8 PM</span></div>
+    <p class="dep-note">Mountain Time, same day. Based on 18&ndash;19 hrs elapsed with kid stops
+      (pure driving is ~16h12m). Denver is an hour behind Houston, which works in your favor.</p>
+  </section>
+
+  <div class="progress" id="progress">
+    <div class="progress-top">
+      <span class="progress-label" id="progressLabel">Prep progress</span>
+      <span class="progress-count"><b id="doneCount">0</b> / <span id="totalCount">0</span></span>
+      <button class="edit-toggle" id="editToggle" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+        <span id="editToggleLabel">Edit</span>
+      </button>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </div>
+
+  <div class="edit-hint">Editing mode. Rename anything, reorder with the arrows, add or remove items and sections. Changes sync to both phones. Tap <b>Done</b> when finished.</div>
+
+  <main id="list"></main>
+
+  <footer class="foot">
+    <p class="foot-note">Tap a row as you finish it. Everything syncs live between your phone and Rachel&rsquo;s.
+      Use Print to save a PDF or paper copy.</p>
+    <div class="actions">
+      <button class="btn" id="printBtn">Print / Save PDF</button>
+      <button class="btn" id="uncheckBtn">Uncheck all</button>
+      <button class="btn" id="restoreBtn">Restore original list</button>
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+/* ============================================================================
+   CONFIG  —  paste your Firebase web config between the braces below.
+   Until you do, the app runs in LOCAL mode (works on one device, no sync)
+   so you can preview it. See SETUP.md for where to find these values.
+   ============================================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyC3akm8dqkhx52yOxiIoAc41XOOyuDMBC0",
+  authDomain: "colorado-road-trip-d8a68.firebaseapp.com",
+  databaseURL: "https://colorado-road-trip-d8a68-default-rtdb.firebaseio.com",
+  projectId: "colorado-road-trip-d8a68",
+  storageBucket: "colorado-road-trip-d8a68.firebasestorage.app",
+  messagingSenderId: "839259497291",
+  appId: "1:839259497291:web:9c2638fba5a886f73f7ece"
+};
+
+/* The two people allowed to use the app (also enforced by the database rules).
+   Lower-case. Update Rachel's address. */
+const ALLOWED = ["jbennettamos@gmail.com", "rachelamos35@gmail.com"];
+
+const CONFIGURED = firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf("PASTE") === -1;
+
+/* ---------------------------------------------------------------------------
+   Default checklist (used to seed the shared list the first time).
+   --------------------------------------------------------------------------- */
+const DEFAULTS = [
+  { id:'morning', label:'Morning', title:'Before noon', items:[
+    { id:'m1', text:'Start laundry early, clean and dry before packing', children:[] },
+    { id:'m2', text:'House cleanup while laundry runs', children:[
+      {id:'m2a',text:'Dishes'},{id:'m2b',text:'Trash'},{id:'m2c',text:'Move boxes to offices'},{id:'m2d',text:'Vacuum'} ]},
+    { id:'m3', text:'Gather documents', children:[
+      {id:'m3a',text:'Wallets / IDs'},{id:'m3b',text:'Rental insurance & registration'},
+      {id:'m3c',text:'Printed lodging confirmations'},{id:'m3d',text:'Toll tag check or cash'} ]},
+    { id:'m4', text:"Prescriptions: Rachel's and Jon's", children:[] },
+    { id:'m5', text:'Research iPad stand/mount options for the car', children:[] },
+  ]},
+  { id:'noon', label:'Noon', title:'Rental pickup', items:[
+    { id:'n1', text:'Pick up rental car @ Enterprise Kingwood', children:[] },
+  ]},
+  { id:'afternoon', label:'Afternoon', title:'After rental pickup', items:[
+    { id:'a1', text:'Move car seats into rental, test-fit', children:[] },
+    { id:'a2', text:"Take Pax to parents'", children:[
+      {id:'a2a',text:'Harness'},{id:'a2b',text:'Leash'},{id:'a2c',text:'Separate food bag'},
+      {id:'a2d',text:'Orange & blue Chuckit ball'},{id:'a2e',text:'Water / food bowls'} ]},
+    { id:'a3', text:"Finalize Rosie's care plan", children:[
+      {id:'a3a',text:'Enough food & rice on hand'},{id:'a3b',text:'Walk David through feeding + house access'} ]},
+    { id:'a4', text:'Plan pit stops for the route', children:[] },
+    { id:'a5', text:'Plan food/dining for Estes Park (YMCA of the Rockies)', children:[] },
+    { id:'a6', text:'Load the "settled" car items', children:[
+      {id:'a6a',text:'Pillows & blankets'},{id:'a6b',text:'Headphones'},{id:'a6c',text:'Car chargers'},
+      {id:'a6d',text:'Roadside emergency kit'},{id:'a6e',text:'Coloring / books / toys / games'},
+      {id:'a6f',text:"Arwen's travel journal"},{id:'a6g',text:'Board games'},{id:'a6h',text:'Cards'} ]},
+  ]},
+  { id:'evening', label:'Evening', title:'After dinner', items:[
+    { id:'e1', text:'Pack suitcases', children:[
+      {id:'e1a',text:"Kids' clothes (weather-checked + cold layers)"},{id:'e1b',text:'Hats'},
+      {id:'e1c',text:"Pull-ups for Clive's nights"},
+      {id:'e1d',text:"Rach & Jon's clothes (hiking boots, Rach's riding outfit + closed-toe shoes)"},
+      {id:'e1e',text:'Toiletries'},{id:'e1f',text:'Sunscreen'} ]},
+    { id:'e2', text:"Pack first aid kit / kids' medicine", children:[] },
+    { id:'e3', text:'Pre-portion snacks into grab-and-go bags', children:[] },
+    { id:'e4', text:'Stage coolers: bags and containers in, ready for ice', children:[] },
+  ]},
+  { id:'latenight', label:'Late night', title:'Right before bed', items:[
+    { id:'l1', text:'Ice + ice packs into coolers last, so they stay cold', children:[] },
+    { id:'l2', text:'Final car load: car trash bag, anything left by the door', children:[] },
+    { id:'l3', text:"Lay out everyone's clothes for the early wake-up", children:[] },
+    { id:'l4', text:'Bed early, wake-up comes fast', children:[] },
+  ]},
+];
+
+const DEP = { '2':{from:'2:00 AM',to:'7-8 PM'}, '3':{from:'3:00 AM',to:'8-9 PM'} };
+
+/* ---------------------------------------------------------------------------
+   Icons + helpers
+   --------------------------------------------------------------------------- */
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L10 18 L20 6"/></svg>';
+const DASH  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18"/></svg>';
+const ICO = {
+  up:'<svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>',
+  dn:'<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M7 7l1 12h8l1-12"/></svg>'
+};
+const uid = () => 'x' + Math.random().toString(36).slice(2,9);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escA = s => esc(s).replace(/"/g,'&quot;');
+const clone = o => JSON.parse(JSON.stringify(o));
+const $ = id => document.getElementById(id);
+
+/* ---------------------------------------------------------------------------
+   In-memory state.  structure = the list (no check state).
+   checked = { leafId:true }.  A "leaf" is an item with no children,
+   or each individual child.
+   --------------------------------------------------------------------------- */
+let structure = clone(DEFAULTS);
+let checked = {};
+let dep = '2';
+let editing = false;
+let bufferedStructure = null; // remote edits held while THIS user is editing
+
+const findP = pid => structure.find(p=>p.id===pid);
+const findI = (pid,iid) => findP(pid).items.find(i=>i.id===iid);
+const arrMove = (arr,i,d)=>{ const j=i+d; if(j<0||j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; };
+const leafIds = it => (it.children && it.children.length) ? it.children.map(c=>c.id) : [it.id];
+const allLeafIds = () => structure.flatMap(p=>p.items.flatMap(leafIds));
+function parentState(it){
+  if(!it.children || !it.children.length) return checked[it.id] ? 'all' : 'none';
+  const ids = it.children.map(c=>c.id);
+  const n = ids.filter(id=>checked[id]).length;
+  return n===0 ? 'none' : (n===ids.length ? 'all' : 'some');
+}
+
+/* ===========================================================================
+   STORAGE LAYER — Firebase when configured, otherwise localStorage.
+   =========================================================================== */
+let store = null;
+
+/* ---- Local (single-device) fallback so the page previews before setup ---- */
+function makeLocalStore(){
+  const KEY = 'crt-sync-local-v1';
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)||'null'); } catch(e){ return null; } };
+  const write = () => localStorage.setItem(KEY, JSON.stringify({structure, checked, dep}));
+  return {
+    mode:'local',
+    start(){
+      const s = read();
+      if (s && Array.isArray(s.structure)) { structure=s.structure; checked=s.checked||{}; dep=s.dep||'2'; }
+      else { structure=clone(DEFAULTS); checked={}; dep='2'; write(); }
+      applyDep(); render();
+    },
+    setChecked(updates){ for(const k in updates){ if(updates[k]==null) delete checked[k]; else checked[k]=true; } write(); },
+    setStructure(){ write(); },
+    setDep(){ write(); },
+    restore(){ structure=clone(DEFAULTS); checked={}; write(); applyDep(); render(); },
+    uncheck(){ checked={}; write(); render(); }
+  };
+}
+
+/* ---- Firebase (shared, real-time, sign-in gated) ---- */
+async function makeFirebaseStore(){
+  const V = "10.12.5";
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const { getAuth, onAuthStateChanged, sendSignInLinkToEmail, isSignInWithEmailLink,
+          signInWithEmailLink, signOut } =
+    await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const { getDatabase, ref, onValue, update, set } =
+    await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  const pageUrl = window.location.href.split('#')[0].split('?')[0];
+  let structureWriteTimer = null;
+
+  // Complete an email-link sign-in if we arrived from the emailed link.
+  if (isSignInWithEmailLink(auth, window.location.href)) {
+    let email = window.localStorage.getItem('crt-emailForSignIn');
+    if (!email) email = window.prompt('Confirm the email you used to request the link:');
+    if (email) {
+      try {
+        await signInWithEmailLink(auth, email, window.location.href);
+        window.localStorage.removeItem('crt-emailForSignIn');
+        history.replaceState(null, '', pageUrl); // strip the link tokens from the URL
+      } catch (e) {
+        showAuthMsg('That link didn’t work (it may be expired or for a different email). Request a new one.', 'err');
+      }
+    }
+  }
+
+  function startListeners(){
+    onValue(ref(db,'trip/structure'), snap=>{
+      const val = snap.val();
+      if (!val) { set(ref(db,'trip/structure'), clone(DEFAULTS)); return; } // seed once
+      if (editing) { bufferedStructure = val; }      // don't yank the list mid-edit
+      else { structure = val; ensureShape(); render(); }
+    });
+    onValue(ref(db,'trip/checked'), snap=>{
+      checked = snap.val() || {};
+      if (!editing) render(); else refresh();
+    });
+    onValue(ref(db,'trip/dep'), snap=>{ dep = snap.val() || '2'; applyDep(); });
+    setSync(true);
+  }
+
+  onAuthStateChanged(auth, user=>{
+    if (user && ALLOWED.includes((user.email||'').toLowerCase())) {
+      $('whoEmail').textContent = user.email;
+      showApp();
+      startListeners();
+    } else if (user) {
+      signOut(auth);
+      showAuthGate();
+      showAuthMsg('That account isn’t on the list for this trip. Use the invited email.', 'err');
+    } else {
+      showAuthGate();
+    }
+  });
+
+  return {
+    mode:'firebase',
+    auth, sendLink(email){
+      const settings = { url: pageUrl, handleCodeInApp:true };
+      window.localStorage.setItem('crt-emailForSignIn', email);
+      return sendSignInLinkToEmail(auth, email, settings);
+    },
+    signOutUser(){ signOut(auth); },
+    setChecked(updates){ update(ref(db,'trip/checked'), updates); },
+    setStructure(){ clearTimeout(structureWriteTimer);
+      structureWriteTimer = setTimeout(()=> set(ref(db,'trip/structure'), structure), 350); },
+    setDep(){ set(ref(db,'trip/dep'), dep); },
+    restore(){ set(ref(db,'trip/structure'), clone(DEFAULTS)); update(ref(db,'trip/checked'), nullAll()); },
+    uncheck(){ update(ref(db,'trip/checked'), nullAll()); }
+  };
+}
+
+function nullAll(){ const o={}; allLeafIds().forEach(id=>o[id]=null); Object.keys(checked).forEach(id=>o[id]=null); return o; }
+function ensureShape(){ structure.forEach(p=>{ p.items = p.items||[]; p.items.forEach(it=> it.children = it.children||[]); }); }
+
+/* ===========================================================================
+   RENDER
+   =========================================================================== */
+const listEl = $('list');
+function render(){
+  document.body.classList.toggle('editing', editing); // no-op safety
+  $('appView').classList.toggle('editing', editing);
+  listEl.innerHTML = structure.map(renderPhase).join('') +
+    (editing ? '<button class="add-btn add-section" data-add="section">+ Add section</button>' : '');
+  refresh();
+  if (pendingFocus){ const el = listEl.querySelector('[data-focusid="'+pendingFocus+'"]'); if(el) el.focus(); pendingFocus=null; }
+}
+let pendingFocus = null;
+
+function renderPhase(ph){
+  const leaves = ph.items.flatMap(leafIds);
+  const done = leaves.filter(id=>checked[id]).length;
+  const complete = leaves.length>0 && done===leaves.length;
+  const head = editing
+    ? `<div class="phase-titles">
+         <input class="edit-input eyebrow-input" data-edit="plabel" data-p="${ph.id}" value="${escA(ph.label)}" placeholder="LABEL">
+         <input class="edit-input title-input" data-edit="ptitle" data-p="${ph.id}" value="${escA(ph.title)}" placeholder="Section title">
+       </div>
+       <div class="row-ctrls">
+         <button class="icon-btn" data-mv="pup" data-p="${ph.id}" aria-label="Move section up">${ICO.up}</button>
+         <button class="icon-btn" data-mv="pdn" data-p="${ph.id}" aria-label="Move section down">${ICO.dn}</button>
+         <button class="icon-btn danger" data-del="phase" data-p="${ph.id}" aria-label="Delete section">${ICO.del}</button>
+       </div>`
+    : `<div class="phase-titles"><span class="eyebrow">${esc(ph.label)}</span><h2>${esc(ph.title)}</h2></div>
+       <span class="phase-count">${done}/${leaves.length}</span>`;
+  return `<section class="phase ${complete?'complete':''}" data-p="${ph.id}">
+    <span class="dot"></span><div class="phase-head">${head}</div>
+    <ul class="items">${ph.items.map(it=>renderItem(ph,it)).join('')}</ul>
+    ${editing ? `<button class="add-btn" data-add="item" data-p="${ph.id}">+ Add item</button>` : ''}
+  </section>`;
+}
+
+function renderItem(ph,it){
+  if (editing){
+    const subs = (it.children||[]).map(c=>`
+      <li><div class="editing-row">
+        <input class="edit-input" data-edit="child" data-p="${ph.id}" data-i="${it.id}" data-c="${c.id}" value="${escA(c.text)}" placeholder="Sub-item" data-focusid="${c.id}">
+        <div class="row-ctrls"><button class="icon-btn danger" data-del="child" data-p="${ph.id}" data-i="${it.id}" data-c="${c.id}" aria-label="Delete sub-item">${ICO.del}</button></div>
+      </div></li>`).join('');
+    return `<li>
+      <div class="editing-row">
+        <input class="edit-input" data-edit="item" data-p="${ph.id}" data-i="${it.id}" value="${escA(it.text)}" placeholder="Item" data-focusid="${it.id}">
+        <div class="row-ctrls">
+          <button class="icon-btn" data-mv="iup" data-p="${ph.id}" data-i="${it.id}" aria-label="Move item up">${ICO.up}</button>
+          <button class="icon-btn" data-mv="idn" data-p="${ph.id}" data-i="${it.id}" aria-label="Move item down">${ICO.dn}</button>
+          <button class="icon-btn danger" data-del="item" data-p="${ph.id}" data-i="${it.id}" aria-label="Delete item">${ICO.del}</button>
+        </div>
+      </div>
+      ${subs?`<ul class="subs">${subs}</ul>`:''}
+      <button class="add-btn sub" data-add="child" data-p="${ph.id}" data-i="${it.id}">+ sub-item</button>
+    </li>`;
+  }
+  const ps = parentState(it);
+  const glyph = ps==='all'?CHECK : ps==='some'?DASH : '';
+  const subs = (it.children && it.children.length) ? `<ul class="subs">${it.children.map(c=>`
+    <div class="item ${checked[c.id]?'checked':''}" role="checkbox" aria-checked="${checked[c.id]?'true':'false'}" tabindex="0" data-toggle="1" data-p="${ph.id}" data-i="${it.id}" data-c="${c.id}">
+      <span class="check ${checked[c.id]?'all':''}">${checked[c.id]?CHECK:''}</span>
+      <span class="item-body"><span class="item-text">${esc(c.text)}</span></span>
+    </div>`).join('')}</ul>` : '';
+  return `<li>
+    <div class="item ${ps==='all'?'checked':''}" role="checkbox" aria-checked="${ps==='all'?'true':ps==='some'?'mixed':'false'}" tabindex="0" data-toggle="1" data-p="${ph.id}" data-i="${it.id}">
+      <span class="check ${ps==='all'?'all':ps==='some'?'some':''}">${glyph}</span>
+      <span class="item-body"><span class="item-text">${esc(it.text)}</span></span>
+    </div>${subs}
+  </li>`;
+}
+
+function refresh(){
+  const leaves = allLeafIds();
+  const total = leaves.length, done = leaves.filter(id=>checked[id]).length;
+  $('fill').style.width = (total?Math.round(done/total*100):0) + '%';
+  $('doneCount').textContent = done; $('totalCount').textContent = total;
+  const isDone = total>0 && done===total;
+  $('progress').classList.toggle('done', isDone);
+  $('progressLabel').textContent = isDone ? 'All set, safe travels' : 'Prep progress';
+}
+
+/* ===========================================================================
+   INTERACTIONS
+   =========================================================================== */
+listEl.addEventListener('click', e=>{
+  const t = e.target;
+  const toggle = t.closest('[data-toggle]');
+  if (toggle && !editing){
+    const {p,i,c} = toggle.dataset; const it = findI(p,i);
+    let updates = {};
+    if (c){ updates[c] = checked[c] ? null : true; }
+    else if (it.children && it.children.length){
+      const target = parentState(it)!=='all'; it.children.forEach(x=>updates[x.id]= target?true:null);
+    } else { updates[i] = checked[i] ? null : true; }
+    // optimistic
+    for(const k in updates){ if(updates[k]==null) delete checked[k]; else checked[k]=true; }
+    render(); store.setChecked(updates); return;
+  }
+  const add = t.closest('[data-add]');
+  if (add){
+    const kind = add.dataset.add;
+    if (kind==='item'){ const it={id:uid(),text:'',children:[]}; findP(add.dataset.p).items.push(it); pendingFocus=it.id; }
+    else if (kind==='child'){ const c={id:uid(),text:''}; findI(add.dataset.p,add.dataset.i).children.push(c); pendingFocus=c.id; }
+    else if (kind==='section'){ structure.push({id:uid(),label:'New',title:'Section',items:[]}); }
+    render(); store.setStructure(); return;
+  }
+  const del = t.closest('[data-del]');
+  if (del){
+    const kind = del.dataset.del, {p,i,c} = del.dataset;
+    if (kind==='phase'){ structure = structure.filter(x=>x.id!==p); }
+    else if (kind==='item'){ const ph=findP(p); ph.items = ph.items.filter(x=>x.id!==i); }
+    else if (kind==='child'){ const it=findI(p,i); it.children = it.children.filter(x=>x.id!==c); }
+    render(); store.setStructure(); return;
+  }
+  const mv = t.closest('[data-mv]');
+  if (mv){
+    const kind = mv.dataset.mv, {p,i} = mv.dataset;
+    if (kind==='pup'||kind==='pdn'){ arrMove(structure, structure.findIndex(x=>x.id===p), kind==='pup'?-1:1); }
+    else { const ph=findP(p); arrMove(ph.items, ph.items.findIndex(x=>x.id===i), kind==='iup'?-1:1); }
+    render(); store.setStructure(); return;
+  }
+});
+
+listEl.addEventListener('keydown', e=>{
+  if (editing) return;
+  if ((e.key===' '||e.key==='Enter') && e.target.closest('[data-toggle]')){ e.preventDefault(); e.target.closest('[data-toggle]').click(); }
+});
+
+listEl.addEventListener('input', e=>{
+  const el = e.target.closest('[data-edit]'); if(!el) return;
+  const kind = el.dataset.edit, {p,i,c} = el.dataset;
+  if (kind==='plabel') findP(p).label = el.value;
+  else if (kind==='ptitle') findP(p).title = el.value;
+  else if (kind==='item') findI(p,i).text = el.value;
+  else if (kind==='child') findI(p,i).children.find(x=>x.id===c).text = el.value;
+  store.setStructure();
+});
+
+$('editToggle').addEventListener('click', ()=>{
+  editing = !editing;
+  $('editToggle').setAttribute('aria-pressed', editing?'true':'false');
+  $('editToggleLabel').textContent = editing ? 'Done' : 'Edit';
+  if (!editing && bufferedStructure){ structure = bufferedStructure; bufferedStructure=null; ensureShape(); }
+  render();
+});
+
+/* Departure */
+const depOpts = document.querySelectorAll('.dep-opt');
+const depFrom = document.querySelector('.dep-result .from');
+const depTo = document.querySelector('.dep-result .to');
+function applyDep(){
+  depOpts.forEach(o=>o.setAttribute('aria-checked', o.dataset.time===dep?'true':'false'));
+  depFrom.textContent = DEP[dep].from; depTo.textContent = DEP[dep].to;
+}
+depOpts.forEach(o=>o.addEventListener('click', ()=>{ dep=o.dataset.time; applyDep(); store.setDep(); }));
+
+/* Footer */
+$('printBtn').addEventListener('click', ()=>window.print());
+$('uncheckBtn').addEventListener('click', ()=>{ if(confirm('Uncheck everything for both of you?')){ store.uncheck(); if(store.mode==='local') return; } });
+$('restoreBtn').addEventListener('click', ()=>{ if(confirm('Restore the original checklist? This clears your edits and checkmarks for both of you.')){ store.restore(); } });
+
+/* ===========================================================================
+   VIEW SWITCHING + AUTH UI
+   =========================================================================== */
+function showApp(){ $('authView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
+function showAuthGate(){ $('appView').classList.add('hidden'); $('authView').classList.remove('hidden'); }
+function showAuthMsg(msg, kind){ const el=$('authMsg'); el.textContent=msg; el.className='auth-msg '+(kind||''); }
+function setSync(on){ $('syncDot').classList.toggle('off', !on); }
+
+$('sendBtn').addEventListener('click', async ()=>{
+  const email = $('email').value.trim().toLowerCase();
+  if (!/.+@.+\..+/.test(email)) { showAuthMsg('Enter a valid email address.', 'err'); return; }
+  if (!ALLOWED.includes(email)) { showAuthMsg('That email isn’t on the list for this trip.', 'err'); return; }
+  if (store.mode!=='firebase'){ showAuthMsg('Sign-in isn’t set up yet (still in local preview mode).', 'err'); return; }
+  $('sendBtn').disabled = true; showAuthMsg('Sending…','');
+  try { await store.sendLink(email); showAuthMsg('Check your email on this phone and tap the link to sign in.', 'ok'); }
+  catch(e){ showAuthMsg('Could not send the link: '+(e && e.message ? e.message : e), 'err'); $('sendBtn').disabled=false; }
+});
+$('email').addEventListener('keydown', e=>{ if(e.key==='Enter') $('sendBtn').click(); });
+$('signOutBtn').addEventListener('click', ()=>{ if(store.signOutUser) store.signOutUser(); });
+
+/* ===========================================================================
+   BOOT
+   =========================================================================== */
+(async function boot(){
+  if (CONFIGURED){
+    try { store = await makeFirebaseStore(); }
+    catch(e){
+      showAuthGate();
+      showAuthMsg('Could not load the sync service. Check your Firebase config and internet. ('+(e&&e.message?e.message:e)+')','err');
+      return;
+    }
+    // Firebase store drives views via onAuthStateChanged; nothing else to do here.
+  } else {
+    store = makeLocalStore();
+    showApp();            // no auth in local preview
+    document.querySelector('.sessionbar').classList.add('hidden');
+    store.start();
+  }
+})();
+</script>
+</body>
+</html>
